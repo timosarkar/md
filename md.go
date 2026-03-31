@@ -12,12 +12,27 @@ import (
 
 	"github.com/fsnotify/fsnotify"
 	"github.com/yuin/goldmark"
+	"github.com/yuin/goldmark/extension"
+	"github.com/yuin/goldmark/parser"
+	"github.com/yuin/goldmark/renderer/html"
 )
 
 var md goldmark.Markdown
 
 func init() {
-	md = goldmark.New()
+	md = goldmark.New(
+		goldmark.WithExtensions(
+			extension.GFM,
+			extension.Typographer,
+		),
+		goldmark.WithParserOptions(
+			parser.WithAutoHeadingID(),
+		),
+		goldmark.WithRendererOptions(
+			html.WithHardWraps(),
+			html.WithXHTML(),
+		),
+	)
 }
 
 type File struct {
@@ -65,37 +80,37 @@ func renderPage(files []File) (string, error) {
 	<title>Markdown Viewer</title>
 	<style>
 		* { box-sizing: border-box; margin: 0; padding: 0; }
-		body { font-family: Consolas, monospace; background: #fff; color: #000; }
-		.sidebar { width: 200px; background: #f5f5f5; padding: 15px; border-right: 1px solid #ddd; height: 100vh; overflow-y: auto; position: fixed; }
-		.sidebar h1 { font-size: 14px; margin-bottom: 15px; color: #333; }
+		body { font-family: Arial, sans-serif; background: #fff; color: #000; font-size: 14px; line-height: 1.5; }
+		.sidebar { width: 180px; background: #fafafa; padding: 15px; border-right: 1px solid #eee; height: 100vh; overflow-y: auto; position: fixed; }
+		.sidebar h1 { font-size: 13px; margin-bottom: 15px; color: #666; font-weight: normal; }
 		.sidebar ul { list-style: none; }
-		.sidebar li { margin-bottom: 5px; }
-		.sidebar a { color: #0066cc; text-decoration: none; font-size: 13px; display: block; padding: 4px 6px; }
-		.sidebar a:hover { background: #e5e5e5; }
-		.sidebar a.active { background: #0066cc; color: #fff; }
-		#search { width: 100%; padding: 6px 8px; border: 1px solid #ddd; font-family: Consolas, monospace; font-size: 12px; margin-bottom: 10px; }
-		#search:focus { outline: 1px solid #0066cc; }
+		.sidebar li { margin-bottom: 3px; }
+		.sidebar a { color: #333; text-decoration: none; font-size: 12px; display: block; padding: 4px 6px; border-radius: 3px; }
+		.sidebar a:hover { background: #f0f0f0; }
+		.sidebar a.active { background: #333; color: #fff; }
+		#search { width: 100%; padding: 6px 8px; border: 1px solid #ddd; font-family: Arial, sans-serif; font-size: 12px; margin-bottom: 10px; border-radius: 3px; }
+		#search:focus { outline: none; border-color: #999; }
 		#search-results { display: none; margin-bottom: 10px; }
 		#search-results.active { display: block; }
-		#search-results .result { padding: 4px 6px; font-size: 12px; color: #666; cursor: pointer; }
-		#search-results .result:hover { background: #e5e5e5; }
+		#search-results .result { padding: 4px 6px; font-size: 12px; color: #666; cursor: pointer; border-radius: 3px; }
+		#search-results .result:hover { background: #f0f0f0; }
 		#search-results .result .match { font-weight: bold; color: #000; }
 		#file-list.hidden { display: none; }
-		.content { margin-left: 200px; padding: 40px; max-width: 800px; }
-		.content h1 { font-size: 24px; margin-bottom: 20px; border-bottom: 1px solid #ddd; padding-bottom: 10px; }
-		.content pre { background: #f5f5f5; padding: 10px; overflow-x: auto; margin: 15px 0; border: 1px solid #ddd; }
-		.content code { font-family: Consolas, monospace; font-size: 13px; }
+		.content { margin-left: 180px; padding: 30px 50px; max-width: 700px; }
+		.content h1 { font-size: 20px; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+		.content pre { background: #fafafa; padding: 10px; overflow-x: auto; margin: 15px 0; border-radius: 3px; }
+		.content code { font-family: monospace; font-size: 13px; }
 		.content pre code { background: none; padding: 0; border: none; }
-		.content p { margin: 12px 0; line-height: 1.6; }
+		.content p { margin: 12px 0; }
 		.content ul, .content ol { margin: 12px 0; padding-left: 25px; }
-		.content li { margin: 6px 0; line-height: 1.5; }
-		.content blockquote { border-left: 3px solid #ccc; padding-left: 15px; margin: 15px 0; color: #666; }
-		.content a { color: #0066cc; }
+		.content li { margin: 4px 0; }
+		.content blockquote { border-left: 2px solid #ddd; padding-left: 12px; margin: 15px 0; color: #666; }
+		.content a { color: #333; }
 		.content img { max-width: 100%; }
 		.content table { width: 100%; border-collapse: collapse; margin: 15px 0; }
-		.content th, .content td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-		.content th { background: #f5f5f5; }
-		.status { position: fixed; bottom: 15px; right: 15px; font-size: 11px; color: #999; }
+		.content th, .content td { border: 1px solid #eee; padding: 8px; text-align: left; }
+		.content th { background: #fafafa; }
+		.status { position: fixed; bottom: 10px; right: 15px; font-size: 11px; color: #ccc; }
 	</style>
 </head>
 <body>
